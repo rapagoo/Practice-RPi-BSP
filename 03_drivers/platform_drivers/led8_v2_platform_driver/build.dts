@@ -1,0 +1,1 @@
+dtc -@ -I dts -O dtb -o multi-led-overlay.dtbo multi-led-overlay.dts

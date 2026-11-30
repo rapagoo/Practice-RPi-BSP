@@ -1,0 +1,1 @@
+dtc -I dts -O dtb -o multi-ledkey-overlay.dtbo multi-ledkey-overlay.dts

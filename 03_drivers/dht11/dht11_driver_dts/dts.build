@@ -1,0 +1,8 @@
+# 1. DTS를 DTBO 파일로 컴파일
+dtc -@ -I dts -O dtb -o dht11-overlay.dtbo dht11-overlay.dts
+
+# 2. 부트파티션으로 오버레이 복사 및 config.txt 수정
+#sudo cp dht11-overlay.dtbo /boot/firmware/overlays/
+cp dht11-overlay.dtbo /srv/nfs
+# /boot/firmware/config.txt 파일에 아래 줄 추가 후 재부팅
+# dtoverlay=dht11-overlay
