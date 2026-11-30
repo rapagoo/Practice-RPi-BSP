@@ -1,0 +1,23 @@
+// mmap 함수 구현
+static int ledkey_mmap(struct file *filp, struct vm_area_struct *vma)
+{
+    unsigned long pfn; //Page Frame Number
+
+    // 페이지 프레임 번호(PFN) 계산 (물리 주소 / 페이지 사이즈)
+    pfn = BCM2711_GPIO_PHYS_BASE >> PAGE_SHIFT;
+
+    // 캐시되지 않는(non-cached) 메모리로 설정하여 하드웨어 레지스터 제어 시 동기화 문제 방지
+    vma->vm_page_prot = pgprot_noncached(vma->vm_page_prot);
+
+    // 유저 공간의 가상 주소 영역과 커널의 물리 주소 영역(GPIO) 매핑
+    if (remap_pfn_range(vma,
+                        vma->vm_start,	//시작 가상 주소
+                        pfn,			//Page Frame Number
+                        vma->vm_end - vma->vm_start,//mmap 요청 사이즈
+                        vma->vm_page_prot)) {		//non cached, read, write
+        return -EAGAIN;
+    }
+
+    printk(KERN_INFO "call ledkey_mmap() success\n");
+    return 0;
+}

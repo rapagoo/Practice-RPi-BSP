@@ -9,7 +9,7 @@ U-Boot와 커널 소스를 직접 고쳐 빌드하고, LED·스위치 모듈을 
 - 커널: raspberrypi/linux `rpi-6.12.y`
 - 주변장치: 8 LED 모듈, 8 스위치 모듈, 4자리 FND, Text LCD, DHT11
 
-> KCCI 수업 교재와 실습을 따라 작성한 코드가 바탕입니다. 커널·U-Boot·poky 원본 소스는 넣지 않고, **바꾼 부분은 패치 파일로, 새로 만든 파일은 그대로** 넣었습니다. 드라이버 폴더 이름의 `pNNN`은 교재 쪽 번호입니다.
+> KCCI 수업 교재와 실습을 따라 작성한 코드가 바탕입니다. 커널·U-Boot·poky 원본 소스는 넣지 않고, **바꾼 부분은 패치 파일로, 새로 만든 파일은 그대로** 넣었습니다. 드라이버 폴더 이름의 `pNNN`은 교재 쪽 번호입니다. 강사가 배포한 강의 코드는 비교해 보며 공부하려고 `reference/`에 따로 두었습니다.
 
 ## 실습 목록
 
@@ -37,6 +37,12 @@ U-Boot와 커널 소스를 직접 고쳐 빌드하고, LED·스위치 모듈을 
 | 플랫폼 드라이버 + 디바이스 트리 오버레이, sysfs | `platform_drivers/` |
 | 커널 내장용 ledkey (mmap 지원) | `ledkey_dev` |
 
+### reference: 강사 제공 코드
+
+| 폴더 | 내용 |
+|---|---|
+| [reference/driver_lecture](reference/driver_lecture) | 수업에서 배포된 드라이버 강의 코드. `03_drivers`의 같은 이름 폴더와 비교할 수 있고, 내가 따로 치지 않은 `ledkey_v3`~`v7`(플랫폼 드라이버 → 커널 내장 → 문자 디바이스 → sysfs → GPIO 레지스터 직접 접근), `fnd_4digit_clock_v2`~`v4`, `p432_ledkey_kmalloc_poll_single_process`도 들어 있습니다 |
+
 ## 폴더 구조
 
 ```text
@@ -55,6 +61,7 @@ U-Boot와 커널 소스를 직접 고쳐 빌드하고, LED·스위치 모듈을 
 ├─ ledkey_exam/          평가 과제 풀이 (poll + blocking I/O + ioctl + 커널 타이머)
 └─ exam_practice/        연습문제, 내 풀이(try_*), 모범 답안(solutions)
 05_yocto/meta-rpilinux/
+reference/driver_lecture/   강사 제공 강의 코드
 ```
 
 ## 빌드

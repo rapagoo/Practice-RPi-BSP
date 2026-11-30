@@ -1,0 +1,37 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2711"; // 라즈베리파이 4
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            multi_ledkey {
+                compatible = "kcci,multi-ledkey";
+                
+                // 1. 기존 LED 8개 (BCM GPIO 6 ~ 13번)
+                // 드라이버의 devm_gpiod_get_index(dev, "leds", i, ...)와 매칭됨
+                leds-gpios = <&gpio 6 0>,
+                             <&gpio 7 0>,
+                             <&gpio 8 0>,
+                             <&gpio 9 0>,
+                             <&gpio 10 0>,
+                             <&gpio 11 0>,
+                             <&gpio 12 0>,
+                             <&gpio 13 0>;
+
+                // 2.  Key 입력 8개 (BCM GPIO 16 ~ 23번)
+                // 플래그 0은 GPIO_ACTIVE_HIGH(버튼이 눌렸을 때 Active High 풀다운 구성인 경우)를 의미하며, 회로에 맞게 0 또는 1로 조절 가능
+                keys-gpios = <&gpio 16 0>,
+                             <&gpio 17 0>,
+                             <&gpio 18 0>,
+                             <&gpio 19 0>,
+                             <&gpio 20 0>,
+                             <&gpio 21 0>,
+                             <&gpio 22 0>,
+                             <&gpio 23 0>;
+            };
+        };
+    };
+};
