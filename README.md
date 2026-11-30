@@ -53,7 +53,7 @@ U-Boot와 커널 소스를 직접 고쳐 빌드하고, LED·스위치 모듈을 
 └─ build.sh
 02_kernel/
 ├─ kernel.patch          syscall 테이블, Kconfig/Makefile, 로고 등록 수정분
-├─ bcm2711_kcci_defconfig
+├─ bcm2711_kcci_defconfig  savedefconfig로 줄인 설정 (기본값과 다른 항목만)
 ├─ syscall/              시스템 콜 구현 + 테스트 앱 (빌드되는 것은 ledkey_mysyscall.c)
 └─ kcci_ledkey/          drivers/char 에 넣은 드라이버
 03_drivers/              드라이버 + 테스트 앱 (각 폴더에 Makefile)
@@ -80,6 +80,7 @@ cd u-boot && git apply ../01_uboot/u-boot.patch && cp ../01_uboot/cmd_kcci_led.c
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- rpi_4_32b_defconfig all -j4
 
 cd linux && git apply ../02_kernel/kernel.patch   # 새 파일은 02_kernel/ 에서 복사
+cp ../02_kernel/bcm2711_kcci_defconfig arch/arm/configs/
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- bcm2711_kcci_defconfig zImage -j4
 
 # 드라이버: 각 폴더에서 (KDIR은 Makefile에서 커널 경로로 맞춤)
