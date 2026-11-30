@@ -55,14 +55,21 @@ U-Boot와 커널 소스를 직접 고쳐 빌드하고, LED·스위치 모듈을 
 ├─ kernel.patch          syscall 테이블, Kconfig/Makefile, 로고 등록 수정분
 ├─ bcm2711_kcci_defconfig
 ├─ syscall/              시스템 콜 구현 + 테스트 앱 (빌드되는 것은 ledkey_mysyscall.c)
-├─ kcci_ledkey/          drivers/char 에 넣은 드라이버
-└─ logo/                 부팅 로고 (224색 PPM)
+└─ kcci_ledkey/          drivers/char 에 넣은 드라이버
 03_drivers/              드라이버 + 테스트 앱 (각 폴더에 Makefile)
 04_exam/
 ├─ ledkey_exam/          평가 과제 풀이 (poll + blocking I/O + ioctl + 커널 타이머)
 └─ exam_practice/        연습문제, 내 풀이(try_*), 모범 답안(solutions)
 05_yocto/meta-rpilinux/
 reference/driver_lecture/   강사 제공 강의 코드
+```
+
+### 부팅 로고
+
+`kernel.patch`는 `drivers/video/logo/logo_kcci_clut224.ppm`을 부팅 로고로 등록합니다. 실습에서 쓴 이미지는 저작권이 있는 캐릭터 그림이라 리포에 넣지 않았습니다. 다른 이미지를 쓰려면 224색 ASCII PPM으로 바꿔 같은 이름으로 두면 됩니다.
+
+```bash
+pngtopnm my_logo.png | ppmquant 224 | pnmnoraw > drivers/video/logo/logo_kcci_clut224.ppm
 ```
 
 ## 빌드
