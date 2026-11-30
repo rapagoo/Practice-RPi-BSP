@@ -1,0 +1,67 @@
+diff --git a/arch/arm/cpu/armv7/start.S b/arch/arm/cpu/armv7/start.S
+index 833486817f8..0db9b0bbbf5 100644
+--- a/arch/arm/cpu/armv7/start.S
++++ b/arch/arm/cpu/armv7/start.S
+@@ -124,6 +124,7 @@ switch_to_hypervisor_ret:
+ #endif
+ #endif
+ 
++	bl kcci_led_test
+ 	bl	_main
+ 
+ /*------------------------------------------------------------------------------*/
+@@ -422,3 +423,42 @@ _rel_dyn_start_ofs:
+ _rel_dyn_end_ofs:
+ 	.word	__rel_dyn_end - pie_fixup
+ #endif
++ENTRY(kcci_led_test)
++    ldr r0,=0xFE200000      /*BCM2711 GPIO BASE*/
++    ldr r1,=0x09240000      /*gpio6~9 signal output*/
++    str r1,[r0,#0x00]       /*GPFSEL0*/
++    ldr r1,=0x00012249      /*gpio10~13 signal output,txd rxd,gpio16~19 input*/
++    str r1,[r0,#0x04]       /*GPFSEL1*/
++    ldr r1,=0x00000000      /*gpio20~23 signal input*/
++    str r1,[r0,#0x08]       /*GPFSEL2*/
++
++    ldr r1,=0x00000040      /*gpio6 set led0 on*/
++    mov r5, #0              /*shift mode :0 left*/
++    mov r2, #8              /*led count*/
++ledloop:
++    str r1, [r0,#0x1C]      /*GPSET0 ledX on*/
++    ldr r3,=0x100000        /*delay count*/
++delay:
++    ldr r4,[r0,#0x34]       /*GPLEV0*/
++    ands r4,#0x00800000     /*key7 on*/
++    bne testend
++
++    subs r3,r3, #1
++    bne delay
++    str r1,[r0,#0x28]       /*GPCLR0 ledX off*/
++    teq r5, #0
++    moveq r1, r1, LSL #1
++    movne r1, r1, LSR #1
++
++    subs r2, r2, #1
++    bne ledloop
++    teq r5, #0
++    moveq r5, #1            /*shift mode :1 right*/
++    movne r5, #0            /*shift mode :0 left*/
++    mov r2, #8              /*led count*/
++    b ledloop
++
++testend:
++    mov pc, lr
++ENDPROC(kcci_led_test)
++
+diff --git a/common/Makefile b/common/Makefile
+index d62ea34599e..08a57372dd8 100644
+--- a/common/Makefile
++++ b/common/Makefile
+@@ -5,6 +5,7 @@
+ 
+ # core
+ ifndef CONFIG_XPL_BUILD
++obj-y += cmd_kcci_led.o
+ obj-y += init/
+ obj-y += main.o
+ obj-y += memtop.o
