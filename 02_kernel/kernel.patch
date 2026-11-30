@@ -1,0 +1,129 @@
+diff --git a/arch/arm/tools/syscall.tbl b/arch/arm/tools/syscall.tbl
+index 23c98203c..3a0a3f55d 100644
+--- a/arch/arm/tools/syscall.tbl
++++ b/arch/arm/tools/syscall.tbl
+@@ -477,3 +477,4 @@
+ 460	common	lsm_set_self_attr		sys_lsm_set_self_attr
+ 461	common	lsm_list_modules		sys_lsm_list_modules
+ 462	common	mseal				sys_mseal
++463 common	mysyscall			sys_mysyscall
+diff --git a/drivers/char/Kconfig b/drivers/char/Kconfig
+index 8b38fd39b..82689cd0a 100644
+--- a/drivers/char/Kconfig
++++ b/drivers/char/Kconfig
+@@ -4,7 +4,7 @@
+ #
+ 
+ menu "Character devices"
+-
++source "drivers/char/kcci_ledkey/Kconfig"
+ source "drivers/char/broadcom/Kconfig"
+ 
+ source "drivers/tty/Kconfig"
+diff --git a/drivers/char/Makefile b/drivers/char/Makefile
+index c8a078fa4..98e4d580e 100644
+--- a/drivers/char/Makefile
++++ b/drivers/char/Makefile
+@@ -2,7 +2,7 @@
+ #
+ # Makefile for the kernel character device drivers.
+ #
+-
++obj-$(CONFIG_KCCI_LEDKEY)	+= kcci_ledkey/ 
+ obj-y				+= mem.o random.o
+ obj-$(CONFIG_TTY_PRINTK)	+= ttyprintk.o
+ obj-y				+= misc.o
+diff --git a/drivers/video/logo/Kconfig b/drivers/video/logo/Kconfig
+index ce6bb7535..58941ed49 100644
+--- a/drivers/video/logo/Kconfig
++++ b/drivers/video/logo/Kconfig
+@@ -70,4 +70,9 @@ config LOGO_SUPERH_CLUT224
+ 	depends on SUPERH
+ 	default y
+ 
++config LOGO_KCCI_CLUT224
++	bool "kcci 224-color Linux logo"
++	depends on LOGO
++	default y
++
+ endif # LOGO
+diff --git a/drivers/video/logo/Makefile b/drivers/video/logo/Makefile
+index 895c60b84..d3595a9d9 100644
+--- a/drivers/video/logo/Makefile
++++ b/drivers/video/logo/Makefile
+@@ -13,6 +13,7 @@ obj-$(CONFIG_LOGO_SUN_CLUT224)		+= logo_sun_clut224.o
+ obj-$(CONFIG_LOGO_SUPERH_MONO)		+= logo_superh_mono.o
+ obj-$(CONFIG_LOGO_SUPERH_VGA16)		+= logo_superh_vga16.o
+ obj-$(CONFIG_LOGO_SUPERH_CLUT224)	+= logo_superh_clut224.o
++obj-$(CONFIG_LOGO_KCCI_CLUT224)	+= logo_kcci_clut224.o
+ 
+ obj-$(CONFIG_SPU_BASE)			+= logo_spe_clut224.o
+ 
+diff --git a/drivers/video/logo/logo.c b/drivers/video/logo/logo.c
+index 141f15a9a..92c010b9d 100644
+--- a/drivers/video/logo/logo.c
++++ b/drivers/video/logo/logo.c
+@@ -99,6 +99,10 @@ const struct linux_logo * __ref fb_find_logo(int depth)
+ #ifdef CONFIG_LOGO_SUPERH_CLUT224
+ 		/* SuperH Linux logo */
+ 		logo = &logo_superh_clut224;
++#endif
++#ifdef CONFIG_LOGO_KCCI_CLUT224
++		/* Kcci Linux logo */
++		logo = &logo_kcci_clut224;
+ #endif
+ 	}
+ 	return logo;
+diff --git a/include/linux/linux_logo.h b/include/linux/linux_logo.h
+index e37699b7e..dcd5f4c94 100644
+--- a/include/linux/linux_logo.h
++++ b/include/linux/linux_logo.h
+@@ -42,6 +42,7 @@ extern const struct linux_logo logo_superh_mono;
+ extern const struct linux_logo logo_superh_vga16;
+ extern const struct linux_logo logo_superh_clut224;
+ extern const struct linux_logo logo_spe_clut224;
++extern const struct linux_logo logo_kcci_clut224;
+ 
+ extern const struct linux_logo *fb_find_logo(int depth);
+ #ifdef CONFIG_FB_LOGO_EXTRA
+diff --git a/include/linux/syscalls.h b/include/linux/syscalls.h
+index d300a009f..64d5c0546 100644
+--- a/include/linux/syscalls.h
++++ b/include/linux/syscalls.h
+@@ -1307,4 +1307,5 @@ int __sys_getsockopt(int fd, int level, int optname, char __user *optval,
+ 		int __user *optlen);
+ int __sys_setsockopt(int fd, int level, int optname, char __user *optval,
+ 		int optlen);
++long sys_mysyscall(long val);
+ #endif
+diff --git a/include/uapi/asm-generic/unistd.h b/include/uapi/asm-generic/unistd.h
+index 5bf6148ca..285a6fa5f 100644
+--- a/include/uapi/asm-generic/unistd.h
++++ b/include/uapi/asm-generic/unistd.h
+@@ -841,8 +841,11 @@ __SYSCALL(__NR_lsm_list_modules, sys_lsm_list_modules)
+ #define __NR_mseal 462
+ __SYSCALL(__NR_mseal, sys_mseal)
+ 
++#define __NR_mysyscall 463
++__SYSCALL(__NR_mysyscall, sys_mysyscall)
++
+ #undef __NR_syscalls
+-#define __NR_syscalls 463
++#define __NR_syscalls 464444
+ 
+ /*
+  * 32 bit systems traditionally used different
+diff --git a/kernel/Makefile b/kernel/Makefile
+index 87866b037..b07f4102e 100644
+--- a/kernel/Makefile
++++ b/kernel/Makefile
+@@ -10,7 +10,8 @@ obj-y     = fork.o exec_domain.o panic.o \
+ 	    extable.o params.o \
+ 	    kthread.o sys_ni.o nsproxy.o \
+ 	    notifier.o ksysfs.o cred.o reboot.o \
+-	    async.o range.o smpboot.o ucount.o regset.o ksyms_common.o
++	    async.o range.o smpboot.o ucount.o regset.o ksyms_common.o \
++		ledkey_mysyscall.o
+ 
+ obj-$(CONFIG_USERMODE_DRIVER) += usermode_driver.o
+ obj-$(CONFIG_MULTIUSER) += groups.o
