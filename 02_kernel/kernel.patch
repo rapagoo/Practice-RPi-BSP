@@ -109,7 +109,7 @@ index 5bf6148ca..285a6fa5f 100644
 +
  #undef __NR_syscalls
 -#define __NR_syscalls 463
-+#define __NR_syscalls 464444
++#define __NR_syscalls 464
  
  /*
   * 32 bit systems traditionally used different
